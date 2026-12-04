@@ -185,7 +185,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0b0c]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0b0c]/75 p-3 backdrop-blur-sm sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="review-modal-title"
@@ -196,14 +196,14 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-sm border border-[#121212]/20 bg-[#f3f0e7] p-6 text-[#121212] shadow-2xl sm:p-8"
+            className="max-h-[90svh] w-full max-w-md overflow-y-auto rounded-sm border border-[#121212]/20 bg-[#f3f0e7] p-4 text-[#121212] shadow-2xl sm:max-w-lg sm:p-8"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#121212]/12 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#121212]/12 pb-3 sm:pb-4">
               <div>
                 <p className="eyebrow">Friend &amp; Client Note</p>
                 <h2
                   id="review-modal-title"
-                  className="mt-1.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl"
+                  className="mt-1 font-display text-xl font-extrabold tracking-tight sm:mt-1.5 sm:text-3xl"
                 >
                   Write something for Shravan.
                 </h2>
@@ -218,13 +218,13 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5 sm:mt-5 sm:space-y-5">
               {/* Avatar Picker or Photo Upload */}
               <div>
                 <span className="block font-mono text-[10px] tracking-[0.12em] text-[#55524b] uppercase">
                   Choose an Avatar or Upload Photo
                 </span>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-2.5 sm:gap-2.5">
                   {PRESET_AVATARS.map((av, idx) => {
                     const active = !uploadedPhoto && selectedPreset === idx;
                     return (
@@ -236,7 +236,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
                           setSelectedPreset(idx);
                           soundEngine.playTick(480, 0.03, 0.02);
                         }}
-                        className={`h-12 w-12 overflow-hidden rounded-full border border-[#121212]/20 transition-transform ${
+                        className={`h-10 w-10 overflow-hidden rounded-full border border-[#121212]/20 transition-transform sm:h-12 sm:w-12 ${
                           active
                             ? 'scale-110 ring-2 ring-[#121212] ring-offset-2 ring-offset-[#f3f0e7]'
                             : 'opacity-85 hover:opacity-100'

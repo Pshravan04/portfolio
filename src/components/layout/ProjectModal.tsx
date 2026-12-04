@@ -123,7 +123,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0b0c]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0b0c]/75 p-3 backdrop-blur-sm sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
@@ -134,15 +134,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 14, filter: 'blur(4px)' }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl rounded-sm border border-[#121212]/20 bg-[#f3f0e7] p-6 text-[#121212] shadow-2xl sm:p-8"
+            className="relative max-h-[90svh] w-full max-w-md overflow-y-auto rounded-sm border border-[#121212]/20 bg-[#f3f0e7] p-4 text-[#121212] shadow-2xl sm:max-w-xl sm:p-8"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#121212]/12 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#121212]/12 pb-3 sm:pb-4">
               <div>
                 <p className="eyebrow">Start a Project</p>
                 <h2
                   id="project-modal-title"
-                  className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-[#121212] sm:text-3xl"
+                  className="mt-1 font-display text-xl font-extrabold tracking-[-0.03em] text-[#121212] sm:mt-1.5 sm:text-3xl"
                 >
                   Let&apos;s build something together.
                 </h2>
