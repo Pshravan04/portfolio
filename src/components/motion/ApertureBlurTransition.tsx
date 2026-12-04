@@ -206,7 +206,7 @@ export const ApertureBlurTransition: React.FC<ApertureBlurTransitionProps> = ({
         }}
         className="h-full w-full"
       >
-        {displayed}
+        {displayed ?? children}
       </div>
       <canvas
         ref={canvasRef}

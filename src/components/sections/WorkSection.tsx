@@ -95,13 +95,34 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
     return () => ctx.revert();
   }, []);
 
+  // Preload project preview images on mount so first hover is instant
   useEffect(() => {
-    const handleScroll = () => setHoveredItem(null);
+    const urls = Array.from(new Set(ALL_WORK.map((item) => item.image)));
+    urls.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
+  // Only clear hover if the list itself scrolls out from under the cursor
+  const listRef = useRef<HTMLOListElement>(null);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!listRef.current || !lastPointerRef.current) return;
+      const rect = listRef.current.getBoundingClientRect();
+      const { y } = lastPointerRef.current;
+      if (y < rect.top || y > rect.bottom) {
+        setHoveredItem(null);
+      }
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const updatePreviewCoords = (clientX: number, clientY: number) => {
+    lastPointerRef.current = { x: clientX, y: clientY };
     const w = Math.min(Math.max(window.innerWidth * 0.4, 360), 640);
     const h = w * 0.5;
     const x = Math.min(clientX + 28, window.innerWidth - w - 20);
@@ -183,8 +204,12 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
 
         {/* Exact 3-column grid rows with padding-left: 1rem hover slide */}
         <ol
+          ref={listRef}
           onMouseMove={handleListMouseMove}
-          onMouseLeave={() => setHoveredItem(null)}
+          onMouseLeave={() => {
+            lastPointerRef.current = null;
+            setHoveredItem(null);
+          }}
           className="m-0 list-none p-0"
         >
           {visibleItems.map((item) => {
@@ -196,6 +221,12 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
                   updatePreviewCoords(e.clientX, e.clientY);
                   setHoveredItem(item);
                   soundEngine.playTick(440, 0.03, 0.015);
+                }}
+                onMouseMove={(e) => {
+                  if (hoveredItem?.id !== item.id) {
+                    updatePreviewCoords(e.clientX, e.clientY);
+                    setHoveredItem(item);
+                  }
                 }}
                 className="border-t border-[rgba(18,18,18,0.14)] last:border-b"
               >

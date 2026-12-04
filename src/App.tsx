@@ -22,6 +22,9 @@ const ProcessSection = lazy(() =>
 const GitHubSection = lazy(() =>
   import('@/components/sections/GitHubSection').then((m) => ({ default: m.GitHubSection }))
 );
+const ReviewsSection = lazy(() =>
+  import('@/components/sections/ReviewsSection').then((m) => ({ default: m.ReviewsSection }))
+);
 const ContactSection = lazy(() =>
   import('@/components/sections/ContactSection').then((m) => ({ default: m.ContactSection }))
 );
@@ -97,6 +100,7 @@ export function App() {
           <WorkSection onOpenModal={openModal} />
           <ProcessSection />
           <GitHubSection />
+          <ReviewsSection />
           <ContactSection onOpenModal={openModal} />
         </Suspense>
       </main>
