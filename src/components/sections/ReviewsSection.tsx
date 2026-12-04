@@ -52,14 +52,24 @@ function parseGvizJson(rawText: string): ReviewEntry[] {
   const findColIdx = (keywords: string[]) =>
     cols.findIndex((c) => {
       const label = (c.label || '').toLowerCase();
+      if (!label || label.includes('|')) return false;
       return keywords.some((kw) => label.includes(kw));
     });
 
-  const nameIdx = findColIdx(['name', 'author', 'who']);
-  const roleIdx = findColIdx(['role', 'relation', 'company', 'title']);
-  const msgIdx = findColIdx(['message', 'review', 'note', 'comment', 'feedback', 'write']);
-  const avatarIdx = findColIdx(['avatar', 'photo', 'image', 'pic']);
-  const dateIdx = findColIdx(['date', 'time', 'timestamp']);
+  let nameIdx = findColIdx(['name', 'author', 'who']);
+  let roleIdx = findColIdx(['role', 'relation', 'company', 'title']);
+  let msgIdx = findColIdx(['message', 'review', 'note', 'comment', 'feedback', 'write']);
+  let avatarIdx = findColIdx(['avatar', 'photo', 'image', 'pic']);
+  let dateIdx = findColIdx(['date', 'time', 'timestamp']);
+
+  // Fallback to positional columns (0: Name, 1: Role, 2: Message, 3: Avatar, 4: Date)
+  if (nameIdx === -1 || msgIdx === -1 || nameIdx === msgIdx) {
+    nameIdx = 0;
+    roleIdx = 1;
+    msgIdx = 2;
+    avatarIdx = 3;
+    dateIdx = 4;
+  }
 
   const entries: ReviewEntry[] = [];
   rows.forEach((row, rIdx) => {
@@ -70,21 +80,22 @@ function parseGvizJson(rawText: string): ReviewEntry[] {
       return String(cell?.f ?? cell?.v ?? '').trim();
     };
 
-    const name = getVal(nameIdx !== -1 ? nameIdx : 0);
-    const message = getVal(msgIdx !== -1 ? msgIdx : 2) || getVal(1);
+    const name = getVal(nameIdx);
+    const message = getVal(msgIdx);
 
-    // Skip empty rows or literal header row if Google Sheets included it in rows
+    // Skip empty rows or literal header row
     if (
       !name ||
       !message ||
-      (name.toLowerCase() === 'name' && message.toLowerCase() === 'message')
+      name.toLowerCase() === 'name' ||
+      message.toLowerCase() === 'message'
     ) {
       return;
     }
 
-    const role = getVal(roleIdx !== -1 ? roleIdx : 1) || 'Friend & Collaborator';
-    const rawAvatar = getVal(avatarIdx !== -1 ? avatarIdx : 3);
-    const createdAt = getVal(dateIdx !== -1 ? dateIdx : 4);
+    const role = getVal(roleIdx) || 'Friend & Collaborator';
+    const rawAvatar = getVal(avatarIdx);
+    const createdAt = getVal(dateIdx);
 
     entries.push({
       id: `sheet-${rIdx}`,
