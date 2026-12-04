@@ -14,10 +14,10 @@ import { ReviewFormModal, type ReviewEntry } from '@/components/layout/ReviewFor
 import { soundEngine } from '@/utils/sound';
 
 const SHEET_ID = '1hnvxifNGP2urqrm8PpDtfWltgfxz5Ae-vzPakWBOxoI';
-const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1`;
+const getGvizUrl = () =>
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&t=${Date.now()}`;
 const SITE_URL = 'https://shravan-phutane-portfolio.netlify.app';
 const FRIEND_FORM_URL = `${SITE_URL}/?review=1`;
-const LOCAL_STORAGE_KEY = 'shravan_portfolio_reviews_v1';
 
 function fallbackAvatar(name: string): string {
   const initial = (name.trim()[0] || 'S').toUpperCase();
@@ -107,14 +107,8 @@ export const ReviewsSection: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const [sheetReviews, setSheetReviews] = useState<ReviewEntry[]>([]);
-  const [localReviews, setLocalReviews] = useState<ReviewEntry[]>(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as ReviewEntry[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  // In-memory only for instant optimistic UI after submit; Google Sheet is source of truth on load
+  const [optimisticReviews, setOptimisticReviews] = useState<ReviewEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [sheetAccessible, setSheetAccessible] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -131,41 +125,48 @@ export const ReviewsSection: React.FC = () => {
     return params.get('review') === '1' || window.location.hash === '#write-review';
   });
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch(GVIZ_URL, { signal: controller.signal })
-      .then(async (res) => {
-        const text = await res.text();
-        if (!res.ok || text.includes('accounts.google.com') || text.includes('<!DOCTYPE html>')) {
-          setSheetAccessible(false);
-          return;
-        }
-        const parsed = parseGvizJson(text);
-        setSheetReviews(parsed);
-        setSheetAccessible(true);
-      })
-      .catch(() => {
+  const fetchSheetReviews = async (signal?: AbortSignal) => {
+    try {
+      const res = await fetch(getGvizUrl(), { signal, cache: 'no-store' });
+      const text = await res.text();
+      if (!res.ok || text.includes('accounts.google.com') || text.includes('<!DOCTYPE html>')) {
         setSheetAccessible(false);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+        return;
+      }
+      const parsed = parseGvizJson(text);
+      setSheetReviews(parsed);
+      setSheetAccessible(true);
+    } catch {
+      if (!signal?.aborted) setSheetAccessible(false);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  };
 
+  useEffect(() => {
+    // Clear any legacy localStorage cache so deletions in Google Sheet always reflect immediately
+    try {
+      localStorage.removeItem('shravan_portfolio_reviews_v1');
+    } catch {
+      // Ignore
+    }
+
+    const controller = new AbortController();
+    fetchSheetReviews(controller.signal);
     return () => controller.abort();
   }, []);
 
   const allReviews = useMemo(() => {
     const seen = new Set<string>();
     const combined: ReviewEntry[] = [];
-    // Prefer localReviews first for instant feedback, then sheetReviews, deduplicated by name + message
-    for (const item of [...localReviews, ...sheetReviews]) {
+    for (const item of [...optimisticReviews, ...sheetReviews]) {
       const key = `${item.name.trim().toLowerCase()}::${item.message.trim().toLowerCase()}`;
       if (seen.has(key)) continue;
       seen.add(key);
       combined.push(item);
     }
     return combined;
-  }, [localReviews, sheetReviews]);
+  }, [optimisticReviews, sheetReviews]);
 
   const filteredReviews = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -207,15 +208,11 @@ export const ReviewsSection: React.FC = () => {
   }, [spotlightReview]);
 
   const handleSubmitted = (entry: ReviewEntry) => {
-    setLocalReviews((prev) => {
-      const next = [entry, ...prev];
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore quota errors
-      }
-      return next;
-    });
+    setOptimisticReviews((prev) => [entry, ...prev]);
+    // Re-sync with Google Sheet shortly after Apps Script appends the row
+    window.setTimeout(() => {
+      fetchSheetReviews();
+    }, 1800);
   };
 
   const handleCopyShareLink = async () => {
