@@ -121,6 +121,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting || done) return;
     if (!name.trim() || name.trim().length < 2) {
       setError('Please enter your name.');
       return;

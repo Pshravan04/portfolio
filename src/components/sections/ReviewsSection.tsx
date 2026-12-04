@@ -154,10 +154,18 @@ export const ReviewsSection: React.FC = () => {
     return () => controller.abort();
   }, []);
 
-  const allReviews = useMemo(
-    () => [...localReviews, ...sheetReviews],
-    [localReviews, sheetReviews]
-  );
+  const allReviews = useMemo(() => {
+    const seen = new Set<string>();
+    const combined: ReviewEntry[] = [];
+    // Prefer localReviews first for instant feedback, then sheetReviews, deduplicated by name + message
+    for (const item of [...localReviews, ...sheetReviews]) {
+      const key = `${item.name.trim().toLowerCase()}::${item.message.trim().toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combined.push(item);
+    }
+    return combined;
+  }, [localReviews, sheetReviews]);
 
   const filteredReviews = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
