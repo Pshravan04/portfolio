@@ -64,13 +64,13 @@ export const PORTFOLIO_DATA = {
     heroDescription:
       'I build modern, scalable, and high-performance websites and web applications using the MERN stack, Next.js, WordPress, Shopify, and Framer—backed by strong UI/UX, technical SEO, and AI-powered workflows.',
     availability: 'Available for Projects',
-    location: 'Mumbai, India',
+    location: 'Mumbai & Virar, India',
     timezone: 'IST · UTC+5:30',
     experience: 'Dec 2023 – Present · Full Stack',
     aboutLead:
       'I specialize in building modern, scalable, and high-performance websites and web applications from concept to deployment.',
     aboutBody:
-      'I’m also the Co-Founder of PSMcodes, a web agency crafting high-converting digital products. My expertise spans full-stack MERN development, Next.js, WordPress, Shopify, and Framer—paired with strong UI/UX design, database management, technical SEO, and AI-powered workflows.',
+      'Based in Mumbai & Virar, I’m also the Co-Founder of PSMcodes, a web agency crafting high-converting digital products. My expertise spans full-stack MERN development, Next.js, WordPress, Shopify, and Framer—paired with strong UI/UX design, database management, technical SEO, and AI-powered workflows.',
     metrics: [
       { value: '2023–26', label: 'Industry Experience' },
       { value: '20+', label: 'Happy Clients' },

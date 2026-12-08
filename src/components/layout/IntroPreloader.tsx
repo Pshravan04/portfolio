@@ -8,7 +8,7 @@ export const IntroPreloader: React.FC = () => {
   useEffect(() => {
     if (prefersReduced) return;
     const seen = sessionStorage.getItem('sp-built');
-    const delay = seen ? 300 : 520;
+    const delay = seen ? 180 : 380;
     const timer = window.setTimeout(() => {
       sessionStorage.setItem('sp-built', '1');
       setVisible(false);

@@ -27,6 +27,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenModa
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [frameHovered, setFrameHovered] = useState(false);
   const [rippleTick, setRippleTick] = useState(0);
+  const [waveReady, setWaveReady] = useState(false);
+
+  // Defer heavy WebGL WaveGrid until after initial paint & skip on narrow mobile / Save-Data
+  useEffect(() => {
+    if (prefersReduced) return;
+    const isSmall = window.innerWidth < 640;
+    const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+    if (isSmall || conn?.saveData) return;
+
+    const timer = window.setTimeout(() => setWaveReady(true), 320);
+    return () => window.clearTimeout(timer);
+  }, [prefersReduced]);
 
   // Smooth spring-driven cursor parallax for multiplayer cursors
   const rawX = useMotionValue(0);
@@ -72,8 +84,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenModa
       onMouseMove={handleMouseMove}
       className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-[#f3f0e7] px-[var(--gutter)] pt-22 pb-8 text-[#121212]"
     >
-      {/* Interactive 3D Wave Grid Background */}
-      {!prefersReduced && (
+      {/* Interactive 3D Wave Grid Background (deferred after first paint, desktop/tablet) */}
+      {!prefersReduced && waveReady && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 opacity-45">
           <Suspense fallback={null}>
             <LazyWaveGridBackground
@@ -102,7 +114,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenModa
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#121212]" />
           MERN STACK DEVELOPER &amp; UI/UX DESIGNER
         </span>
-        <span>MUMBAI, INDIA · AVAILABLE</span>
+        <span>MUMBAI &amp; VIRAR, INDIA · AVAILABLE</span>
       </motion.div>
 
       {/* Stage 4: Floating Top-Right Multiplayer Cursor */}

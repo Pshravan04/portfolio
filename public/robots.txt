@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shravan-phutane-portfolio.netlify.app/sitemap.xml
