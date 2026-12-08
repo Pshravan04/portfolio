@@ -4,6 +4,7 @@ export interface ResumeProject {
   title: string;
   category: string;
   description: string;
+  problemSolved?: string;
   stack: string[];
   highlight: string;
 }
@@ -13,6 +14,8 @@ export interface LiveProject {
   title: string;
   category: string;
   description: string;
+  problemSolved?: string;
+  year?: string;
   url: string;
   image: string;
   tags: string[];
@@ -24,6 +27,7 @@ export interface ExperienceItem {
   role: string;
   period: string;
   current?: boolean;
+  url?: string;
   points: string[];
 }
 
@@ -66,7 +70,7 @@ export const PORTFOLIO_DATA = {
     aboutLead:
       'I specialize in building modern, scalable, and high-performance websites and web applications from concept to deployment.',
     aboutBody:
-      'My expertise spans full-stack MERN development, Next.js, WordPress, Shopify, and Framer—paired with strong UI/UX design, database management, technical SEO, and AI-powered development workflows to deliver efficient, future-ready digital products.',
+      'I’m also the Co-Founder of PSMcodes, a web agency crafting high-converting digital products. My expertise spans full-stack MERN development, Next.js, WordPress, Shopify, and Framer—paired with strong UI/UX design, database management, technical SEO, and AI-powered workflows.',
     metrics: [
       { value: '2023–26', label: 'Industry Experience' },
       { value: '20+', label: 'Happy Clients' },
@@ -90,6 +94,18 @@ export const PORTFOLIO_DATA = {
   ],
 
   experience: [
+    {
+      id: 'psmcodes',
+      company: 'PSMcodes',
+      role: 'Co-Founder · Web Agency & Full-Stack Lead',
+      period: 'Present',
+      current: true,
+      url: 'https://psmcodes.in/',
+      points: [
+        'Co-founded PSMcodes, delivering conversion-oriented websites, MERN/Next.js apps, and technical SEO.',
+        'Leading UI/UX architecture, client strategy, and end-to-end production deployments.',
+      ],
+    },
     {
       id: 'growth-monks',
       company: 'The Growth Monks',
@@ -177,89 +193,99 @@ export const PORTFOLIO_DATA = {
     },
   ] as SkillCategory[],
 
-  resumeProjects: [
-    {
-      id: 'agency-crm',
-      index: '01',
-      title: 'Agency CRM',
-      category: 'Full-Stack MERN Application',
-      highlight: 'Auth · Client & Lead Tracking · Analytics',
-      description:
-        'Developed a full-stack CRM for agencies with secure authentication, client management, project tracking, lead management, and dashboard analytics. Built scalable REST APIs, integrated MongoDB for data management, and implemented a responsive, performance-optimized interface.',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS', 'REST API'],
-    },
-    {
-      id: 'udanix',
-      index: '02',
-      title: 'Udanix – Consultants Portal',
-      category: 'Role-Based Management Platform',
-      highlight: 'RBAC · Dynamic Dashboards · Optimized Queries',
-      description:
-        'Built a consultant management platform featuring user authentication, profile management, dynamic dashboards, and role-based access. Developed reusable React components, backend APIs, and optimized database queries for efficient performance.',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
-    },
-    {
-      id: 'mayur99',
-      index: '03',
-      title: 'Mayur99 Homes – Real Estate Portal',
-      category: 'Full-Stack Property Platform',
-      highlight: 'Advanced Filtering · SEO Architecture',
-      description:
-        'Engineered a responsive property listing platform with advanced property filtering, inquiry forms, and dynamic property pages. Focused on SEO-friendly architecture, optimized loading speed, and scalable backend integration.',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
-    },
-    {
-      id: 'truva',
-      index: '04',
-      title: 'Truva Real Estate',
-      category: 'Multi-Category Property Platform',
-      highlight: 'Search Filters · Reusable Architecture',
-      description:
-        'Developed a modern real estate platform supporting multiple property categories, search filters, and responsive layouts. Implemented REST APIs, database integration, and reusable frontend architecture for maintainability.',
-      stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
-    },
-    {
-      id: 'aspira',
-      index: '05',
-      title: 'ASPIRA – Luxury Facade Website',
-      category: 'Animation-Driven Corporate Site',
-      highlight: 'Immersive UI · Smooth GSAP Motion',
-      description:
-        'Designed and developed a premium, animation-driven corporate website with immersive UI, smooth GSAP interactions, and responsive layouts. Optimized rendering performance while creating a visually engaging user experience.',
-      stack: ['React.js', 'Tailwind CSS', 'GSAP', 'JavaScript'],
-    },
-  ] as ResumeProject[],
+  resumeProjects: [] as ResumeProject[],
 
   liveProjects: [
     {
-      id: 'psmcodes',
-      title: 'PSMcodes — Web Agency',
-      category: 'Website · Develop & Design with SEO',
+      id: 'the-growth-monks',
+      title: 'The Growth Monks — Growth Agency',
+      category: 'Agency Website · Performance & AI',
+      year: '2026',
       description:
-        'Conversion-oriented web agency presence built for technical clarity and search visibility.',
-      url: 'https://psmcodes.com/',
-      image: '/assets/project-psmcodes.webp',
-      tags: ['Web Design', 'Front-End', 'Technical SEO'],
+        'Agency website for The Growth Monks showcasing performance marketing, websites, branding, content, and AI automation services.',
+      problemSolved:
+        'Replaced a static service pitch with a fast, conversion-focused agency presence that clearly communicates growth KPIs and captures inbound leads.',
+      url: 'https://thegrowthmonks.com/',
+      image: '/assets/about-studio.webp',
+      tags: ['React', 'Vite', 'Tailwind CSS', 'Motion / GSAP'],
     },
     {
-      id: 'realestate-htd',
-      title: 'Harsh Tirupati Infra — Real Estate',
-      category: 'Website · Develop & Design',
+      id: 'bricksbazar',
+      title: 'BricksBazar — Real Estate & Construction',
+      category: 'Multi-City Marketplace · Next.js',
+      year: '2026',
       description:
-        'Structured property showcase with architectural clarity and direct inquiry flows.',
-      url: 'https://btcdemo.in/htd/',
+        'Real estate and construction marketplace for discovering verified properties, luxury villas, apartments, plots, agents, and construction materials across 5 major Indian cities.',
+      problemSolved:
+        'Unified fragmented property discovery and construction material sourcing into one searchable, multi-city marketplace with structured listings.',
+      url: 'https://bricksbazar.vercel.app/',
       image: '/assets/project-realestate.webp',
-      tags: ['UI/UX Design', 'Responsive Web', 'Lead Flows'],
+      tags: ['Next.js', 'React', 'Tailwind CSS', 'Marketplace'],
     },
     {
-      id: 'rtc',
-      title: 'RTC — Sweets Shop Website',
-      category: 'Website · Develop & Design',
+      id: 'mayur99',
+      title: '99 Homes — Vasai-Virar Real Estate',
+      category: 'Full-Stack Property Platform · Next.js',
+      year: '2026',
       description:
-        'Heritage confectionery storefront balancing rich product presentation with clean navigation.',
-      url: 'https://designblast.org/RTC/',
+        'Local real estate agency and verified property listing platform focused on residential homes in the Vasai-Virar region.',
+      problemSolved:
+        'Made local property browsing fast and trustworthy for homebuyers through verified listings, clean filtering, and direct inquiry flows.',
+      url: 'https://mayur99homes.in/',
+      image: '/assets/project-realestate.webp',
+      tags: ['Next.js', 'React', 'Tailwind CSS', 'Technical SEO'],
+    },
+    {
+      id: 'freelance-crm',
+      title: 'FreelanceCRM — Business Suite',
+      category: 'Full-Stack SaaS Dashboard · Next.js',
+      year: '2026',
+      description:
+        'All-in-one freelance business management web app for tracking leads, clients, projects, tasks, invoices, and analytics in one dashboard.',
+      problemSolved:
+        'Replaced scattered spreadsheets and disconnected tools with a single workspace covering the full freelance lifecycle from lead capture to invoicing.',
+      url: 'https://freelance-crm-gules.vercel.app/',
+      image: '/assets/project-psmcodes.webp',
+      tags: ['Next.js', 'React', 'Tailwind CSS', 'Analytics'],
+    },
+    {
+      id: 'toddsiq',
+      title: 'ToddsIQ™ — Screen-Free Toys',
+      category: 'Custom Shopify Storefront · D2C',
+      year: '2026',
+      description:
+        'D2C e-commerce storefront for ToddsIQ™ selling screen-free, skill-building educational toys.',
+      problemSolved:
+        'Moved beyond rigid default Shopify templates by building a custom storefront tailored for brand storytelling, product discovery, and higher checkout conversion.',
+      url: 'https://www.toddsiq.com/',
       image: '/assets/project-rtc.webp',
-      tags: ['Web Design', 'Brand Presentation', 'Front-End'],
+      tags: ['Custom Shopify', 'React', 'Vite', 'E-Commerce'],
+    },
+    {
+      id: 'mumbaibazar',
+      title: 'Mumbai Bazar — 8-Store Ethnic Brand',
+      category: 'Retail & Storefront · Shopify + React',
+      year: '2026',
+      description:
+        'Brand and store-discovery website for Mumbai Bazar highlighting sarees, designer lehengas, dulhan wear, and dress materials across 8 physical stores.',
+      problemSolved:
+        'Connected offline retail footfall across 8 Mumbai-region branches with a fast online catalog and store-locator experience.',
+      url: 'https://mumbaibazar.com/',
+      image: '/assets/project-rtc.webp',
+      tags: ['Shopify', 'React', 'Vite', 'Multi-Store'],
+    },
+    {
+      id: 'tgm-crm',
+      title: 'TGM CRM — Mobile Agency App',
+      category: 'Mobile Application · Flutter',
+      year: '2026',
+      description:
+        'Mobile CRM application built for The Growth Monks to manage agency leads, clients, and internal workflows on the go.',
+      problemSolved:
+        'Eliminated desktop-only bottlenecks by giving the team mobile access to track leads, client status, and follow-ups in real time.',
+      url: 'https://github.com/Pshravan04/tgm-crm.git',
+      image: '/assets/about-studio.webp',
+      tags: ['Flutter', 'Dart', 'REST API', 'Mobile CRM'],
     },
   ] as LiveProject[],
 

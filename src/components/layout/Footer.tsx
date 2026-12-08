@@ -79,6 +79,16 @@ export const Footer: React.FC<FooterProps> = ({ onBackToTop, onOpenModal }) => {
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a
+                  href="https://www.google.com/search?q=who+is+shravan+phutane%3F"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#ff5b2e]"
+                >
+                  Google Search
+                </a>
+              </li>
+              <li>
+                <a
                   href={PORTFOLIO_DATA.contact.instagram}
                   target="_blank"
                   rel="noopener noreferrer"

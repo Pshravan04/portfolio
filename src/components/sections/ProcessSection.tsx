@@ -1,288 +1,442 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { ArrowLeft, ArrowRight, Compass, Gauge, Maximize2, Orbit, Pause, Play } from 'lucide-react';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
+import { soundEngine } from '@/utils/sound';
+import type { SolarPlanetStep } from './SolarSystemScene';
+
+const LazySolarSystemScene = lazy(() =>
+  import('./SolarSystemScene').then((m) => ({ default: m.SolarSystemScene }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface PathNode {
-  num: string;
-  title: string;
-  desc: string;
-  duration: string;
-  // Percentage coordinates on the 1200x1500 SVG canvas
-  xPct: number;
-  yPct: number;
-  align: 'right' | 'left';
-  threshold: number;
-}
-
-const PATH_NODES: PathNode[] = [
+const SOLAR_STEPS: SolarPlanetStep[] = [
   {
     num: '01',
     title: 'Briefing',
-    desc: 'Listening closely. What should the website or app achieve, and who should it reach?',
+    planetName: 'Mercury · Discovery Orbit',
+    orbitLabel: 'INNER ORBIT · 0.39 AU',
+    desc: 'Listening closely. What should the website or app achieve, who should it reach, and what makes it unforgettable?',
     duration: '1–2 days',
-    xPct: 29,
-    yPct: 24,
-    align: 'right',
-    threshold: 0.22,
+    deliverables: ['Scope & Goals', 'Audience Mapping', 'Technical Audit'],
+    color: '#e8dcc2',
+    accentColor: '#9c927d',
+    orbitRadius: 3.1,
+    planetRadius: 0.44,
+    initialAngle: 0.5,
+    orbitSpeed: 1.35,
+    planetType: 'mercury',
   },
   {
     num: '02',
     title: 'Concept',
-    desc: 'An architecture and visual direction that sticks—never a generic template.',
+    planetName: 'Neptune · Strategy & Flow',
+    orbitLabel: 'ORBIT 02 · 0.72 AU',
+    desc: 'An architecture and visual direction that sticks—never a generic template. Information hierarchy, sitemap, and interactive mood.',
     duration: '3–5 days',
-    xPct: 68,
-    yPct: 45,
-    align: 'right',
-    threshold: 0.44,
+    deliverables: ['Site Architecture', 'Visual Direction', 'Interactive Concept'],
+    color: '#5b4bff',
+    accentColor: '#25199e',
+    orbitRadius: 4.5,
+    planetRadius: 0.58,
+    initialAngle: 2.4,
+    orbitSpeed: 1.0,
+    hasMoon: true,
+    planetType: 'neptune',
   },
   {
     num: '03',
     title: 'Design',
-    desc: 'Figma wireframes, interactive prototypes, and motion agreed upon before coding.',
+    planetName: 'Saturn · Figma & Motion',
+    orbitLabel: 'ORBIT 03 · 1.52 AU',
+    desc: 'Figma wireframes, interactive prototypes, and micro-motion agreed upon before a single line of production code is written.',
     duration: '1–2 weeks',
-    xPct: 30,
-    yPct: 66,
-    align: 'left',
-    threshold: 0.64,
+    deliverables: ['Figma Design System', 'Responsive UI/UX', 'Motion Prototypes'],
+    color: '#FDF9CF',
+    accentColor: '#c9b83e',
+    orbitRadius: 6.2,
+    planetRadius: 0.74,
+    initialAngle: 4.1,
+    orbitSpeed: 0.76,
+    hasRings: true,
+    planetType: 'saturn',
   },
   {
     num: '04',
     title: 'Build',
-    desc: 'Crafted by hand in MERN, Next.js, WordPress, or Shopify. Fast, accessible, and clean.',
+    planetName: 'Mars · Engineering Core',
+    orbitLabel: 'ORBIT 04 · 2.40 AU',
+    desc: 'Crafted by hand in MERN, Next.js, WordPress, or Shopify. Fast, accessible, and engineered with clean, scalable architecture.',
     duration: '2–4 weeks',
-    xPct: 57,
-    yPct: 66,
-    align: 'right',
-    threshold: 0.78,
+    deliverables: ['Full-Stack MERN / Next.js', 'GSAP & Three.js', 'Clean REST APIs'],
+    color: '#ff5b2e',
+    accentColor: '#9e2a0c',
+    orbitRadius: 7.9,
+    planetRadius: 0.64,
+    initialAngle: 5.5,
+    orbitSpeed: 0.58,
+    hasMoon: true,
+    planetType: 'mars',
   },
   {
     num: '05',
     title: 'Launch',
-    desc: 'Deployed to Vercel, Netlify, or Render with technical SEO and ongoing support.',
+    planetName: 'Terra · Orbit & Scale',
+    orbitLabel: 'OUTER ORBIT · 3.80 AU',
+    desc: 'Deployed to Vercel, Netlify, or Render with technical SEO, Core Web Vitals tuning, analytics, and ongoing support.',
     duration: '1–2 days',
-    xPct: 47,
-    yPct: 89,
-    align: 'left',
-    threshold: 0.94,
+    deliverables: ['Cloud Deployment', 'Technical SEO', 'Performance & Handover'],
+    color: '#34d399',
+    accentColor: '#136f50',
+    orbitRadius: 9.6,
+    planetRadius: 0.7,
+    initialAngle: 1.3,
+    orbitSpeed: 0.44,
+    planetType: 'earth',
   },
 ];
 
-// Winding vertical SVG path with organic loops passing near each node
-const WINDING_PATH_D =
-  'M 175 40 C 175 160, 480 230, 475 140 C 470 50, 310 60, 325 210 C 335 300, 348 330, 348 360 C 348 410, 220 440, 235 530 C 250 610, 560 570, 680 580 C 780 590, 740 490, 690 500 C 640 510, 660 590, 750 610 C 830 630, 816 660, 816 675 C 816 740, 420 790, 370 910 C 345 965, 360 990, 360 990 C 360 1070, 540 1100, 650 1045 C 710 1015, 684 990, 684 990 C 684 930, 564 950, 564 1140 L 564 1335';
-
 export const ProcessSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const trailRef = useRef<SVGPathElement>(null);
-  const riderRef = useRef<SVGGElement>(null);
-  const mobileTrackRef = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
+  const stageWrapRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = !!useReducedMotion();
 
-  const [progress, setProgress] = useState(() =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 1
-      : 0
-  );
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activePreviewIndex, setActivePreviewIndex] = useState<number>(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [speedMultiplier, setSpeedMultiplier] = useState<number>(1);
 
+  // Sync GSAP ScrollTrigger to drive orbital scroll progress
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (prefersReduced || !stageWrapRef.current) return;
 
-    const mm = gsap.matchMedia();
-
-    mm.add('(min-width: 1024px)', () => {
-      if (!trailRef.current) return;
-      const path = trailRef.current;
-      const len = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
-
+    const ctx = gsap.context(() => {
       ScrollTrigger.create({
-        trigger: '.process-map-wrap',
-        start: 'top 65%',
-        end: 'bottom 70%',
-        scrub: 0.25,
+        trigger: stageWrapRef.current,
+        start: 'top 80%',
+        end: 'bottom 20%',
+        scrub: 0.4,
         onUpdate: (self) => {
-          const p = self.progress;
-          setProgress(p);
-          path.style.strokeDashoffset = `${len * (1 - p)}`;
-          if (riderRef.current) {
-            const pt = path.getPointAtLength(len * p);
-            riderRef.current.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
-          }
+          setScrollProgress(self.progress);
         },
       });
-    });
+    }, sectionRef);
 
-    mm.add('(max-width: 1023px)', () => {
-      if (!mobileTrackRef.current) return;
-      ScrollTrigger.create({
-        trigger: mobileTrackRef.current,
-        start: 'top 72%',
-        end: 'bottom 68%',
-        scrub: 0.25,
-        onUpdate: (self) => {
-          setProgress(self.progress);
-        },
-      });
-    });
+    return () => ctx.revert();
+  }, [prefersReduced]);
 
-    return () => mm.revert();
-  }, []);
+  // Escape key resets zoom back to full solar system overview
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedIndex !== null) {
+        setSelectedIndex(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedIndex]);
+
+  const handleSelectPlanet = (idx: number | null) => {
+    setSelectedIndex(idx);
+    if (idx !== null) {
+      setActivePreviewIndex(idx);
+    }
+  };
+
+  const displayIdx = selectedIndex ?? activePreviewIndex;
+  const activeStep = SOLAR_STEPS[displayIdx];
+
+  const handleStepNav = (dir: -1 | 1) => {
+    soundEngine.playTick(540, 0.04, 0.025);
+    const next = (displayIdx + dir + SOLAR_STEPS.length) % SOLAR_STEPS.length;
+    handleSelectPlanet(next);
+  };
 
   return (
     <section
       id="process"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#121212] px-[var(--gutter)] py-24 text-[#f3f0e7] sm:py-32"
+      className="relative overflow-hidden bg-[#121212] px-[var(--gutter)] py-20 text-[#f3f0e7] sm:py-28"
     >
       <div className="mx-auto max-w-[1440px]">
-        <header>
-          <p className="font-mono text-[11px] tracking-[0.14em] text-[#FDF9CF]/80 uppercase">
-            <span className="mr-2">//</span>From Idea to Launch
-          </p>
-          <h2 className="mt-3 font-display text-[clamp(3.2rem,10vw,9.5rem)] leading-[0.86] font-extrabold tracking-[-0.06em] text-[#FDF9CF]">
-            The Way.
-          </h2>
-        </header>
-
-        {/* === DESKTOP: Winding Looping Vertical SVG Path + Milestone Nodes === */}
-        <div className="process-map-wrap relative mx-auto mt-8 hidden h-[1350px] w-full max-w-[1200px] lg:block">
-          <svg
-            viewBox="0 0 1200 1500"
-            preserveAspectRatio="none"
-            fill="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-          >
-            {/* Unvisited dotted route */}
-            <path
-              d={WINDING_PATH_D}
-              stroke="rgba(253, 249, 207, 0.28)"
-              strokeWidth="2.5"
-              strokeDasharray="2 9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Glowing drawn trail */}
-            <path
-              ref={trailRef}
-              d={WINDING_PATH_D}
-              stroke="#FDF9CF"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ filter: 'drop-shadow(0 0 8px rgba(253, 249, 207, 0.6))' }}
-            />
-            {/* Pulsing Rider at leading edge */}
-            <g ref={riderRef} transform="translate(175, 40)">
-              <circle r="22" fill="rgba(253, 249, 207, 0.2)" className="animate-ping" />
-              <circle
-                r="8"
-                fill="#FDF9CF"
-                style={{ filter: 'drop-shadow(0 0 10px #FDF9CF)' }}
-              />
-            </g>
-          </svg>
-
-          {/* 5 Milestone Nodes */}
-          {PATH_NODES.map((node) => {
-            const reached = progress >= node.threshold;
-            return (
-              <div
-                key={node.num}
-                style={{ left: `${node.xPct}%`, top: `${node.yPct}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
-              >
-                {/* Circle Marker on Path */}
-                <span
-                  className={`block h-4 w-4 rounded-full border-2 transition-all duration-300 ${
-                    reached
-                      ? 'scale-110 border-[#FDF9CF] bg-[#FDF9CF] shadow-[0_0_16px_rgba(253,249,207,0.75)]'
-                      : 'border-[#FDF9CF]/50 bg-[#121212]'
-                  }`}
-                />
-
-                {/* Milestone Copy */}
-                <div
-                  className={`absolute top-1/2 w-[260px] -translate-y-1/2 transition-opacity duration-500 ${
-                    reached ? 'opacity-100' : 'opacity-30'
-                  } ${
-                    node.align === 'right'
-                      ? 'left-8 text-left'
-                      : 'right-8 text-right'
-                  }`}
-                >
-                  <span className="font-mono text-[10px] text-[#FDF9CF]/80">{node.num}</span>
-                  <h3 className="mt-1 font-display text-4xl font-extrabold tracking-[-0.04em] text-[#FDF9CF]">
-                    {node.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#e9e6dc]/85">{node.desc}</p>
-                  <span className="mt-2.5 inline-block font-mono text-[10px] text-[#FDF9CF]/65">
-                    {node.duration}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* === MOBILE / TABLET: Scroll-Driven Vertical Trail & Milestone Nodes === */}
-        <div ref={mobileTrackRef} className="relative mt-12 pl-8 lg:hidden">
-          {/* Dotted Background Track */}
-          <div
-            aria-hidden="true"
-            className="absolute top-2 bottom-2 left-[11px] w-0 border-l-2 border-dotted border-[#FDF9CF]/25"
-          />
-          {/* Glowing Drawn Trail */}
-          <div
-            aria-hidden="true"
-            style={{ height: `${Math.min(100, progress * 100)}%` }}
-            className="absolute top-2 left-[10px] w-[3px] rounded-full bg-[#FDF9CF] shadow-[0_0_10px_rgba(253,249,207,0.7)]"
-          />
-          {/* Pulsing Rider Dot */}
-          <div
-            aria-hidden="true"
-            style={{ top: `${Math.min(98, progress * 100)}%` }}
-            className="absolute left-[11px] -translate-x-1/2 -translate-y-1/2"
-          >
-            <span className="absolute -inset-2 animate-ping rounded-full bg-[#FDF9CF]/30" />
-            <span className="relative block h-3 w-3 rounded-full bg-[#FDF9CF] shadow-[0_0_10px_#FDF9CF]" />
+        {/* Header */}
+        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.14em] text-[#FDF9CF]/80 uppercase">
+              <span className="mr-2">//</span>From Idea to Launch
+            </p>
+            <h2 className="mt-3 font-display text-[clamp(3.2rem,9.5vw,8.5rem)] leading-[0.86] font-extrabold tracking-[-0.06em] text-[#FDF9CF]">
+              The Way.
+            </h2>
           </div>
 
-          <ol className="space-y-8">
-            {PATH_NODES.map((node, idx) => {
-              const reached = progress >= idx / (PATH_NODES.length - 1) - 0.05;
-              return (
-                <li
-                  key={node.num}
-                  className={`relative transition-opacity duration-400 ${
-                    reached ? 'opacity-100' : 'opacity-35'
+          <p className="max-w-sm font-mono text-[11px] leading-relaxed text-[#d6d3cd]/75">
+            Explore the 5-planet orbit. Click any planet to zoom in and inspect how each phase moves your product from concept to launch.
+          </p>
+        </header>
+
+        {/* === Sketch-Inspired 2-Column 3D Solar System + Mission Detail Card === */}
+        <div
+          ref={stageWrapRef}
+          className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12"
+        >
+          {/* Left: Interactive 3D Three.js Solar System */}
+          <div className="relative flex min-h-[380px] flex-col overflow-hidden rounded-sm border border-white/15 bg-[#0b0b0e] sm:min-h-[480px] lg:col-span-7 lg:min-h-[580px] xl:col-span-8">
+            {/* Top HUD Bar */}
+            <div className="pointer-events-none absolute top-0 right-0 left-0 z-20 flex items-center justify-between gap-2 p-3.5 sm:p-5">
+              <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121212]/80 px-3 py-1 font-mono text-[10px] tracking-wider text-[#FDF9CF] uppercase backdrop-blur-md">
+                <Orbit className="h-3.5 w-3.5 text-[#FDF9CF]" />
+                <span>
+                  {selectedIndex !== null
+                    ? `LOCKED · ${activeStep.num} ${activeStep.title}`
+                    : 'SOLAR ORBIT · 5 PHASES'}
+                </span>
+              </div>
+
+              <div className="pointer-events-auto flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playTick(480, 0.035, 0.02);
+                    setIsPaused((p) => !p);
+                  }}
+                  aria-label={isPaused ? 'Resume orbit' : 'Pause orbit'}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#121212]/80 px-2.5 py-1 font-mono text-[10px] text-[#f3f0e7] backdrop-blur-md transition-colors hover:border-[#FDF9CF]/60 hover:text-[#FDF9CF]"
+                >
+                  {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+                  <span className="hidden sm:inline">{isPaused ? 'Play' : 'Pause'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playTick(540, 0.035, 0.02);
+                    setSpeedMultiplier((s) => (s === 1 ? 2.5 : 1));
+                  }}
+                  aria-label="Toggle orbit speed"
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[10px] backdrop-blur-md transition-colors ${
+                    speedMultiplier > 1
+                      ? 'border-[#FDF9CF] bg-[#FDF9CF]/15 text-[#FDF9CF]'
+                      : 'border-white/15 bg-[#121212]/80 text-[#f3f0e7] hover:border-[#FDF9CF]/60'
                   }`}
                 >
-                  <span
-                    className={`absolute -left-[28px] top-1.5 h-3.5 w-3.5 rounded-full border-2 transition-all duration-300 ${
-                      reached
-                        ? 'scale-110 border-[#FDF9CF] bg-[#FDF9CF] shadow-[0_0_12px_rgba(253,249,207,0.7)]'
-                        : 'border-[#FDF9CF]/50 bg-[#121212]'
-                    }`}
-                  />
-                  <span className="font-mono text-[10px] text-[#FDF9CF]/75">{node.num}</span>
-                  <h3 className="font-display text-2xl font-extrabold tracking-tight text-[#FDF9CF]">
-                    {node.title}
+                  <Gauge className="h-3 w-3" />
+                  <span>{speedMultiplier === 1 ? '1×' : '2.5×'}</span>
+                </button>
+
+                {selectedIndex !== null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playTick(440, 0.04, 0.025);
+                      handleSelectPlanet(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#FDF9CF]/40 bg-[#FDF9CF] px-3.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#121212] uppercase transition-transform hover:scale-105"
+                  >
+                    <Maximize2 className="h-3 w-3" />
+                    <span>Overview</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 3D Canvas */}
+            <div className="relative flex-1">
+              <Suspense
+                fallback={
+                  <div className="flex h-full min-h-[380px] items-center justify-center font-mono text-xs text-[#FDF9CF]/60">
+                    Initializing 3D Solar System...
+                  </div>
+                }
+              >
+                <LazySolarSystemScene
+                  steps={SOLAR_STEPS}
+                  selectedIndex={selectedIndex}
+                  onSelectIndex={handleSelectPlanet}
+                  scrollProgress={scrollProgress}
+                  isPaused={isPaused}
+                  speedMultiplier={speedMultiplier}
+                  prefersReduced={prefersReduced}
+                />
+              </Suspense>
+            </div>
+
+            {/* Bottom Quick-Select Planet Bar */}
+            <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#121212]/85 px-3.5 py-3 backdrop-blur-md sm:px-5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {SOLAR_STEPS.map((step, idx) => {
+                  const isActive = selectedIndex === idx;
+                  return (
+                    <button
+                      key={step.num}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playTick(500 + idx * 40, 0.04, 0.025);
+                        handleSelectPlanet(isActive ? null : idx);
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] transition-all sm:text-[11px] ${
+                        isActive
+                          ? 'bg-[#FDF9CF] font-semibold text-[#121212]'
+                          : 'border border-white/15 bg-white/[0.04] text-[#d6d3cd] hover:border-[#FDF9CF]/50 hover:text-[#FDF9CF]'
+                      }`}
+                    >
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: step.color }}
+                      />
+                      <span>
+                        {step.num} · {step.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="hidden font-mono text-[10px] text-white/45 xl:inline">
+                {selectedIndex !== null
+                  ? 'Drag 360° to inspect planet · Esc to reset'
+                  : 'Drag 360° to orbit · Click planet to zoom'}
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Mission Detail Card (matching user's sketch right panel) */}
+          <aside className="flex flex-col justify-between rounded-sm border border-white/15 bg-white/[0.03] p-6 sm:p-8 lg:col-span-5 xl:col-span-4">
+            <div>
+              {/* Card Top Meta */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-[#FDF9CF]/85 uppercase">
+                  <Compass className="h-3.5 w-3.5" />
+                  <span>{activeStep.orbitLabel}</span>
+                </span>
+                <span className="rounded-full border border-[#FDF9CF]/30 bg-[#FDF9CF]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#FDF9CF]">
+                  {activeStep.duration}
+                </span>
+              </div>
+
+              {/* Animated Planet Phase Details */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStep.num}
+                  initial={prefersReduced ? false : { opacity: 0, y: 10, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -8, filter: 'blur(4px)' }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-6"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="h-3 w-3 rounded-full shadow-[0_0_12px_currentColor]"
+                      style={{ backgroundColor: activeStep.color, color: activeStep.color }}
+                    />
+                    <span className="font-mono text-xs text-[#d6d3cd]/80">
+                      {activeStep.planetName}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.04em] text-[#FDF9CF] sm:text-5xl">
+                    {activeStep.num}. {activeStep.title}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-white/80">{node.desc}</p>
-                  <span className="mt-1.5 inline-block font-mono text-[10px] text-[#FDF9CF]/60">
-                    {node.duration}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[#e9e6dc]/85 sm:text-base">
+                    {activeStep.desc}
+                  </p>
+
+                  {/* Deliverables */}
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <p className="font-mono text-[10px] tracking-[0.14em] text-white/50 uppercase">
+                      Phase Deliverables
+                    </p>
+                    <ul className="mt-3 space-y-2">
+                      {activeStep.deliverables.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 font-mono text-xs text-[#f3f0e7]"
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: activeStep.color }}
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Bottom Phase List + Prev/Next Controls */}
+            <div className="mt-8 border-t border-white/10 pt-5">
+              <div className="mb-4 grid grid-cols-5 gap-1.5">
+                {SOLAR_STEPS.map((s, idx) => (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playTick(500 + idx * 40, 0.04, 0.02);
+                      handleSelectPlanet(idx);
+                    }}
+                    title={`${s.num} ${s.title}`}
+                    className={`h-1.5 rounded-full transition-all ${
+                      displayIdx === idx
+                        ? 'bg-[#FDF9CF]'
+                        : 'bg-white/15 hover:bg-white/35'
+                    }`}
+                    aria-label={`Zoom to ${s.title}`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleStepNav(-1)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 font-mono text-[11px] text-[#f3f0e7] transition-colors hover:border-[#FDF9CF] hover:text-[#FDF9CF]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Prev</span>
+                </button>
+
+                {selectedIndex !== null ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playTick(440, 0.04, 0.02);
+                      handleSelectPlanet(null);
+                    }}
+                    className="font-mono text-[10px] tracking-wider text-white/60 uppercase underline-offset-4 hover:text-[#FDF9CF] hover:underline"
+                  >
+                    Reset Orbit
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playTick(600, 0.05, 0.03);
+                      handleSelectPlanet(displayIdx);
+                    }}
+                    className="font-mono text-[10px] tracking-wider text-[#FDF9CF] uppercase underline-offset-4 hover:underline"
+                  >
+                    Zoom In ↗
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleStepNav(1)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF9CF] px-4 py-2 font-mono text-[11px] font-semibold text-[#121212] transition-transform hover:scale-105"
+                >
+                  <span>Next</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </aside>
         </div>
 
         {/* Skills & Tools Matrix */}

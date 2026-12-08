@@ -4,6 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
 import { PORTFOLIO_DATA } from '@/data/portfolio';
 import { soundEngine } from '@/utils/sound';
+import { ArrowUpRight, Search, Sparkles } from 'lucide-react';
+
+const GOOGLE_SEARCH_URL = 'https://www.google.com/search?q=who+is+shravan+phutane%3F';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -140,7 +143,18 @@ export const TeamAboutSection: React.FC = () => {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="eyebrow">One Developer. Full Stack.</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="eyebrow">One Developer. Full Stack.</p>
+              <a
+                href="https://psmcodes.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[#121212]/20 bg-[#121212] px-3 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#FDF9CF] uppercase transition-transform hover:scale-105"
+              >
+                <span>Co-Founder · PSMcodes</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            </div>
             <h2 className="mt-4 font-display text-3xl font-extrabold tracking-[-0.04em] text-[#121212] sm:text-4xl">
               {PORTFOLIO_DATA.identity.aboutLead}
             </h2>
@@ -171,6 +185,49 @@ export const TeamAboutSection: React.FC = () => {
               </span>
             </div>
           </motion.div>
+
+          {/* Interactive "Search Me on Google" Card */}
+          <motion.a
+            href={GOOGLE_SEARCH_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => soundEngine.playTick(540, 0.04, 0.025)}
+            initial={prefersReduced ? false : { opacity: 0, y: 18, filter: 'blur(6px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 0.25 }}
+            whileHover={{ y: -3 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="group mt-6 block rounded-sm border border-[#121212]/15 bg-[#e8e3d6]/65 p-5 transition-all duration-300 hover:border-[#121212] hover:bg-[#e8e3d6]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="eyebrow">Google Me</p>
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#55524b] transition-colors group-hover:text-[#121212]">
+                <span>Open Search</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </span>
+            </div>
+
+            {/* Search Bar Pill */}
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-full border border-[#121212]/20 bg-[#f3f0e7] px-4 py-2.5 shadow-2xs transition-colors group-hover:border-[#121212]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Search className="h-3.5 w-3.5 shrink-0 text-[#55524b]" />
+                <span className="truncate font-mono text-xs font-medium text-[#121212]">
+                  who is shravan phutane?
+                </span>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#121212] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#FDF9CF]">
+                Google
+              </span>
+            </div>
+
+            {/* AI Overview Snippet */}
+            <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[#55524b]">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#121212]" />
+              <p>
+                Search my name on Google to explore my AI Overview, LinkedIn, Instagram, and public work across the web.
+              </p>
+            </div>
+          </motion.a>
         </div>
 
         {/* Right: Interactive Experience Timeline + Education */}
@@ -213,7 +270,19 @@ export const TeamAboutSection: React.FC = () => {
                         isHovered ? 'translate-x-2' : ''
                       }`}
                     >
-                      {exp.company}
+                      {exp.url ? (
+                        <a
+                          href={exp.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 hover:underline"
+                        >
+                          <span>{exp.company}</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      ) : (
+                        exp.company
+                      )}
                     </h3>
                   </div>
                   <div className="sm:col-span-8">

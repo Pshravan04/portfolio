@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
 import { soundEngine } from '@/utils/sound';
+import { HangingSpider } from './HangingSpider';
 
 const LazyWaveGridBackground = lazy(() =>
   import('./WaveGridBackground').then((m) => ({ default: m.WaveGridBackground }))
@@ -86,6 +87,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenModa
           <div className="absolute inset-0 bg-[#f3f0e7]/35" />
         </div>
       )}
+
+      {/* Hanging Black Spider & Web from Top */}
+      <HangingSpider />
 
       {/* Stage 1: Top Meta Row — Blur-to-Focus Reveal */}
       <motion.div

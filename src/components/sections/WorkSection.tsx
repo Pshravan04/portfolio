@@ -14,6 +14,7 @@ interface CombinedWorkItem {
   title: string;
   category: string;
   description: string;
+  problemSolved?: string;
   tags: string[];
   year: string;
   url?: string;
@@ -26,26 +27,29 @@ const ALL_WORK: CombinedWorkItem[] = [
     title: p.title,
     category: p.category,
     description: p.description,
+    problemSolved: p.problemSolved,
     tags: p.tags,
-    year: idx === 0 ? '2025' : '2026',
+    year: p.year || (idx === 0 ? '2025' : '2026'),
     url: p.url,
     image: p.image,
   })),
-  ...PORTFOLIO_DATA.resumeProjects.map((p, idx) => ({
-    id: p.id,
-    title: p.title,
-    category: p.category,
-    description: p.description,
-    tags: p.stack,
-    year: idx < 2 ? '2026' : '2025',
-    image: [
-      '/assets/about-studio.webp',
-      '/assets/project-psmcodes.webp',
-      '/assets/project-realestate.webp',
-      '/assets/project-realestate.webp',
-      '/assets/project-rtc.webp',
-    ][idx % 5],
-  })),
+  ...PORTFOLIO_DATA.resumeProjects
+    .filter((p) => p.id !== 'mayur99')
+    .map((p, idx) => ({
+      id: p.id,
+      title: p.title,
+      category: p.category,
+      description: p.description,
+      problemSolved: p.problemSolved,
+      tags: p.stack,
+      year: idx < 2 ? '2026' : '2025',
+      image: [
+        '/assets/about-studio.webp',
+        '/assets/project-psmcodes.webp',
+        '/assets/project-realestate.webp',
+        '/assets/project-rtc.webp',
+      ][idx % 4],
+    })),
 ];
 
 interface WorkSectionProps {
@@ -184,11 +188,18 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
           className="h-full w-full"
         >
           {hoveredItem && (
-            <img
-              src={hoveredItem.image}
-              alt=""
-              className="block h-full w-full object-cover object-top"
-            />
+            <div className="relative h-full w-full">
+              <img
+                src={hoveredItem.image}
+                alt=""
+                className="block h-full w-full object-cover object-top"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121212]/90 via-[#121212]/55 to-transparent px-4 pt-8 pb-3">
+                <span className="font-mono text-[10px] tracking-wider text-[#FDF9CF] uppercase">
+                  {hoveredItem.category}
+                </span>
+              </div>
+            </div>
           )}
         </ApertureBlurTransition>
       </motion.div>
@@ -234,11 +245,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
                   type="button"
                   onClick={() => {
                     soundEngine.playTick(540, 0.04, 0.025);
-                    if (item.url) {
-                      window.open(item.url, '_blank', 'noopener,noreferrer');
-                    } else {
-                      setSelectedItem(item);
-                    }
+                    setSelectedItem(item);
                   }}
                   style={{
                     paddingLeft: isHovered ? '1rem' : '0rem',
@@ -247,11 +254,14 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
                   className="grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5 py-[1.4rem] text-left md:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_4rem] md:gap-6"
                 >
                   <span
-                    className={`font-display text-[clamp(22px,3vw,48px)] leading-[1.05] font-semibold tracking-[-0.03em] transition-colors duration-200 ${
+                    className={`inline-flex items-center gap-2 font-display text-[clamp(22px,3vw,48px)] leading-[1.05] font-semibold tracking-[-0.03em] transition-colors duration-200 ${
                       isHovered ? 'text-[#7c6f16]' : 'text-[#121212]'
                     }`}
                   >
-                    {item.title}
+                    <span>{item.title}</span>
+                    {item.url && (
+                      <ArrowUpRight className="h-4 w-4 shrink-0 opacity-45 sm:h-5 sm:w-5" />
+                    )}
                   </span>
 
                   <span className="flex flex-wrap gap-[6px] md:justify-end">
@@ -283,7 +293,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
           }}
           className="relative z-10 mt-8 inline-block rounded-[99px] bg-[#121212] px-5 py-3 font-mono text-xs text-[#FDF9CF] transition-colors duration-300 hover:bg-[#2b2924]"
         >
-          {showAll ? 'Show less ↑' : 'View all projects →'}
+          {showAll ? 'Show less ↑' : `View all ${ALL_WORK.length} projects →`}
         </button>
       </div>
 
@@ -339,19 +349,42 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
                 </button>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#55524b]">
-                {selectedItem.description}
-              </p>
+              <div className="mt-5 space-y-4">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.12em] text-[#55524b] uppercase">
+                    What It Does
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#121212]">
+                    {selectedItem.description}
+                  </p>
+                </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {selectedItem.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full border border-[#121212]/15 bg-[#e8e3d6] px-3 py-1 font-mono text-[11px] text-[#121212]"
-                  >
-                    {t}
-                  </span>
-                ))}
+                {selectedItem.problemSolved && (
+                  <div className="rounded-sm border border-[#121212]/12 bg-[#e8e3d6]/60 p-3.5">
+                    <p className="font-mono text-[10px] tracking-[0.12em] text-[#55524b] uppercase">
+                      Problem Solved
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#121212]">
+                      {selectedItem.problemSolved}
+                    </p>
+                  </div>
+                )}
+
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.12em] text-[#55524b] uppercase">
+                    Tech Stack
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {selectedItem.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-full border border-[#121212]/15 bg-[#e8e3d6] px-3 py-1 font-mono text-[11px] text-[#121212]"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -360,9 +393,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenModal }) => {
                     href={selectedItem.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#121212] px-5 py-2.5 font-mono text-xs text-[#FDF9CF]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#121212] px-5 py-2.5 font-mono text-xs text-[#FDF9CF] transition-transform hover:scale-105"
                   >
-                    <span>Visit Live Site</span>
+                    <span>
+                      {selectedItem.url.includes('github.com') ? 'View GitHub Repo' : 'Visit Live Site'}
+                    </span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 )}
